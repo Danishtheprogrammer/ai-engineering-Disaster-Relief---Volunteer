@@ -33,13 +33,13 @@ All sources are PDF documents processed by the V1 data pipeline (Week 3).
 - **Source 3 (S03):** National Disaster Management Agency (NADMA). (2024). *Arahan NADMA No. 1*. Malay PDF, 80 pages. Marked TERHAD. Used with permission from NADMA and the course lecturer. The text is not redistributed in this repository.
 - **Source 4 (S04):** Department of Social Welfare Malaysia (JKM). (2018). *Peraturan Tetap Operasi Pengurusan Bencana*. Malay PDF, 88 pages. Used with permission from NADMA and the course lecturer. The text is not redistributed in this repository.
 
-Together the four sources produce 982 prepared records (see `docs/week3_data_inventory.md`).
+Together the four sources produce 982 prepared records (see `docs/week3_data_inventory.md`). The Week 4 audit found 302 duplicate records in S03; see the quality-gate decision below.
 
 ## Repository Structure
 ```
-docs/        Weekly requirements, evaluation criteria, architecture and pipeline documents
+docs/        Weekly requirements, evaluation criteria, architecture, pipeline and data quality documents
 notebooks/   week3_pipeline.ipynb (data pipeline)
-data/        Lineage manifests and pipeline manifests (raw PDFs and restricted prepared text are not committed)
+data/        Lineage manifests, pipeline manifests, public prepared text (S01, S02) and restricted-source summary (raw PDFs and restricted prepared text are not committed)
 ```
 
 ## Weekly Progress
@@ -48,3 +48,14 @@ data/        Lineage manifests and pipeline manifests (raw PDFs and restricted p
 | W1 | System map + project scope | README + docs | ✅ |
 | W2 | Requirements, evaluation criteria, V1 architecture | docs/week2_requirements.md, docs/week2_evaluation_criteria.md, docs/week2_architecture_v1.png, docs/week2_architecture_decisions.md | ✅ |
 | W3 | Data engineering: V1 data pipeline (Sources 1 to 4, 982 records) | notebooks/week3_pipeline.ipynb, docs/week3_data_inventory.md, docs/week3_pipeline_diagram.png, docs/week3_pipeline_decisions.md, data/week3_manifest.json | ✅ |
+| W4 | Data quality and bias audit (Sources 1 to 4) | docs/week4_data_quality_report.md | ✅ |
+
+## Week 4 Quality-Gate Decision
+
+**GO WITH CONDITIONS** for the Week 3 prepared corpus (S01 to S04, 982 records). Full audit: [docs/week4_data_quality_report.md](docs/week4_data_quality_report.md).
+
+Open actions before indexing:
+- De-duplicate 302 duplicate S03 records (page pairs repeat the same text) and re-run the pipeline.
+- Repeat the accuracy spot-check on the rebuilt corpus.
+- Keep written permission evidence for S03 and S04 in a private location.
+- Use the `superseded` (S01) and `covid_era` (S02) flags in retrieval or answer text.
