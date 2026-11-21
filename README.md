@@ -30,8 +30,8 @@ All sources are PDF documents processed by the V1 data pipeline (Week 3).
 
 - **Source 1 (S01):** National Security Council Malaysia (MKN). (1997). *Directive No. 20: Policy and mechanism of national disaster management and relief*. English PDF, 26 pages. Public. URL: https://aipalync.org/document/national-security-council-directive-no-20-policy-and-mechanism-of-national-disaster-management-and-relief
 - **Source 2 (S02):** National Disaster Management Agency (NADMA). *Garis Panduan Pengurusan PPS semasa COVID-19*. Malay PDF, 5 pages. Public. URL: https://www.nadma.gov.my/images/nadma/documents/PPSCOVID19/Garis_Panduan_PPS.pdf
-- **Source 3 (S03):** National Disaster Management Agency (NADMA). (2024). *Arahan NADMA No. 1*. Malay PDF, 80 pages. Marked TERHAD. Used with permission from NADMA and the course lecturer. The text is not redistributed in this repository.
-- **Source 4 (S04):** Department of Social Welfare Malaysia (JKM). (2018). *Peraturan Tetap Operasi Pengurusan Bencana*. Malay PDF, 88 pages. Used with permission from NADMA and the course lecturer. The text is not redistributed in this repository.
+- **Source 3 (S03):** National Disaster Management Agency (NADMA). (2024). *Arahan NADMA No. 1: Dasar dan Mekanisme Pengurusan Bencana Negara* (1 August 2024). Malay PDF, 80 pages. Publicly accessible but marked TERHAD (the label was not removed from the published document). URL: https://www.nadma.gov.my/images/2024/RujukanDalaman/Arahan_NADMA_No_1.pdf. Used with permission from NADMA and the course lecturer. The text is not redistributed in this repository.
+- **Source 4 (S04):** Department of Social Welfare Malaysia (JKM). (2018). *Peraturan Tetap Operasi Pengurusan Bencana*. Malay PDF, 88 pages. Publicly accessible according to the author. URL: https://www.jkm.gov.my/portalassets/jkm/documents/PTO%20Bencana%202018(1).pdf. Used with permission from NADMA and the course lecturer. The text is not redistributed in this repository.
 
 Together the four sources produce 982 prepared records (see `docs/week3_data_inventory.md`). The Week 4 audit found 302 duplicate records in S03; see the quality-gate decision below.
 
