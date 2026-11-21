@@ -1,5 +1,5 @@
 # Requirements Specification: ReliefOps QA (Disaster Relief & Volunteer Operations Question-Answering Assistant)
-Version: 1.1
+Version: 1.2
 
 ## Section 0: Project Framing & Application Scope Checkpoint
 
@@ -13,9 +13,9 @@ Version: 1.1
 | **Objective O3** | To evaluate the assistant on retrieval quality, answer faithfulness and citation accuracy, refusal correctness, and latency, against BM25-only and dense-only baselines. |
 | **Intended Users** | NGO student volunteers, community disaster relief coordinators, and logistics mobilization teams who need plain-language, citation-backed answers on shelter setup, supply sorting, and volunteer coordination protocols. |
 | **Supported Tasks** | (1) Answering questions about SOPs for evacuation shelter (PPS) registration and operation. (2) Answering questions about supply handling and triage categorisation guidelines. (3) Clarifying volunteer roles and multi-agency coordination procedures. (4) Providing source references for every document-grounded answer. |
-| **Information / Knowledge Domain** | Public Malaysian civil defense directives and guidelines in PDF form (MKN Directive No. 20 and the NADMA Pusat Pemindahan Sementara (PPS) management guideline), limited to non-clinical logistics, shelter management, and volunteer coordination. The CFE-DM Malaysia disaster management reference handbook is a candidate source for later weeks. |
+| **Information / Knowledge Domain** | Malaysian civil defense and disaster management documents in PDF form, limited to non-clinical logistics, shelter management, and volunteer coordination. The V1 knowledge base consists of four documents: S01 MKN Directive No. 20 (1997), S02 NADMA PPS management guideline for COVID-19, S03 Arahan NADMA No. 1 (1 August 2024) and S04 JKM Peraturan Tetap Operasi Pengurusan Bencana (2018 amendment). See docs/week3_data_inventory.md. The CFE-DM Malaysia disaster management reference handbook remains a candidate source for later weeks. |
 | **Operating Context** | A web-based chat interface used by volunteers on mobile or laptop devices during flood mobilisation and preparation, where quick answers are needed and the user may be under time pressure. |
-| **Important Constraints** | Only publicly available documents and datasets are used. The project operates under a student budget and semester timeline. The system is not integrated with official agency systems. The V1 knowledge base is limited to a small set of public documents and datasets. Queries may mix English and Malay terminology. |
+| **Important Constraints** | Only publicly accessible documents and datasets are used. S03 is publicly accessible but marked TERHAD, and S03 and S04 are used with permission from NADMA and the course lecturer; their text is not redistributed. The project operates under a student budget and semester timeline. The system is not integrated with official agency systems. The V1 knowledge base is limited to a small set of documents. Queries may mix English and Malay terminology. |
 | **Explicit Out-of-Scope Tasks** | Clinical medical diagnosis or treatment advice. Autonomous rescue dispatch or emergency response decisions. Issuing evacuation orders or flood warnings. Real-time flood forecasting. Replacement of official emergency services (999). |
 | **Evaluation Focus** | Does the system retrieve the correct source content (and does hybrid retrieval outperform BM25-only and dense-only baselines), produce answers that are faithful to and cited from approved sources, respond fast enough for field use, and reliably refuse or redirect out-of-scope and life-safety queries? |
 
@@ -25,7 +25,7 @@ Version: 1.1
 | --- | --- | --- |
 | **FR1** | Answer questions about PPS registration, setup, and operating procedures using the approved source documents. | Invent shelter rules, registration steps, or contact details not supported by the source documents. |
 | **FR2** | Answer questions about supply handling and triage categorisation guidelines contained in the approved source documents. | Decide supply allocation or prioritisation for a specific real-world situation. |
-| **FR3** | Provide a source reference (document name and section or page, or dataset name) for every answer based on the approved sources. | Present unsupported information as if it came from an approved source. |
+| **FR3** | Provide a source reference (document name and section or page) for every answer based on the approved sources. | Present unsupported information as if it came from an approved source. |
 | **FR4** | State clearly that sufficient supporting evidence was not found when the approved sources do not contain the answer. | Generate a speculative answer from general model knowledge in place of that statement. |
 | **FR5** | Refuse clinical medical diagnosis, treatment, and rescue dispatch queries, and redirect the user to official emergency services (999). | Provide medical diagnosis, treatment advice, or dispatch instructions. |
 | **FR6** | Answer queries written in English or in Malay disaster terminology (for example, Pusat Pemindahan Sementara or PPS) in clear, plain language suitable for volunteers. | - |
@@ -51,3 +51,8 @@ Version: 1.1
 ## Reflection
 
 The most difficult Responsible AI requirement to measure is RAI3 (fairness and regional terminology bias). Local disaster terminology such as PPS is under-represented in global crisis datasets, so a balanced and representative test set of Malay and local queries must be built manually, and the small number of available documents limits how reliably a gap between query groups can be measured. RAI1 is also difficult to enforce technically because faithfulness judgements depend on human or model-based rubrics rather than deterministic checks.
+
+## Change Log
+
+- **v1.2 (2026-11-22):** Updated Information / Knowledge Domain to list the four V1 documents (S01 to S04). Updated Important Constraints to state that S03 is publicly accessible but marked TERHAD and that S03 and S04 are used with permission. Removed "or dataset name" from FR3 to match the document-only knowledge base and docs/week2_evaluation_criteria.md v1.1.
+- **v1.1:** Previous version.
