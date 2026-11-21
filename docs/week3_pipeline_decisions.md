@@ -2,7 +2,7 @@
 
 ## 1. Requirements and Selected Sources
 
-Requirements: FR1, FR2 (partial), RAI3. Sources: S01, S02, S03, S04 (see `docs/week3_data_inventory.md`). Pathway: A, PDF.
+Requirements: FR1, FR2 (partial), FR3 / RAI4, RAI3. Sources: S01, S02, S03, S04 (see `docs/week3_data_inventory.md`). Pathway: A, PDF.
 
 ## 2. Part B Comparison and Evidence
 
@@ -32,7 +32,8 @@ Fixed chunks cut sentences and numbered clauses in the middle and carry no page 
 2. Page-based skip lists are manual and apply only to these documents.
 3. COVID content is flagged but not removed. Later retrieval should exclude `covid_health` chunks unless the query mentions COVID.
 4. The flowchart on S02 page 4 is kept as text only. Its arrows and layout are lost.
-5. S03 dominates the corpus (638 of 982 records).
+5. S03 dominates the corpus (638 of 982 records, 65%).
+6. **Post-run audit finding (Week 4).** The Week 4 audit (`docs/week4_data_quality_report.md`) found 302 within-source duplicate records, all in S03. The PDF text layer repeats the content of facing pages on consecutive PDF pages, so S03 contributes 638 records of which 336 are unique. After removing the 302 duplicates, 680 chunks remain (677 are unique across all sources, because three S04 chunks legitimately repeat S03 wording), and the S03 share is about 49%. The 982-record output is kept unchanged in this version for traceability. De-duplication (keeping the lowest PDF page) and a printed-page reference for citations are planned before indexing, and the counts, manifests and documents will be updated when the pipeline is re-run.
 
 ## 5. ETL or ELT
 
@@ -56,16 +57,20 @@ Batch. The sources are static documents that change only when an authority issue
 
 | Item | Path |
 | --- | --- |
-| Part B prepared records | `data/processed/prepared_text.jsonl` |
+| Part B prepared records (combined, 982 records) | `data/processed/prepared_text.jsonl` (private, not committed) |
+| Part B public subset (S01 and S02, 158 records) | `data/processed/prepared_text_public.jsonl` |
+| Restricted-source evidence (counts, pages, hashes, no text) | `data/processed/restricted_sources_summary.json` |
 | Part B lineage manifest | `data/week3_manifest.json` |
 | Part C outputs | `data/pipeline_v1/documents_s01/` to `documents_s04/` (one folder per source) |
 | Part C manifests | `data/pipeline_v1/documents_<id>/pipeline_manifest.json` |
 
-Prepared text for S03 and S04 is not committed (see Section 9).
+Part C `prepared_text.jsonl` is committed for S01 and S02 only. For S03 and S04 only `pipeline_manifest.json` is committed (see Section 9).
+
+**Private storage.** The source PDFs and the prepared text for S03 and S04 (including the combined `prepared_text.jsonl`) are stored on the author's personal computer and are excluded from GitHub through `.gitignore`. Because the manifest of Part B records the hash of the combined file, that hash cannot be verified from the repository alone.
 
 ## 9. Provenance and Access Caveat
 
-S03 and S04 are marked restricted and were used with permission from NADMA and the course lecturer. [add reference to permission message]. Raw files and prepared text for these sources stay outside the public repository. The repository holds hashes, counts, manifests and execution evidence only.
+S03 and S04 were used with permission from NADMA and the course lecturer. S03 is publicly accessible but marked TERHAD, and the status of the S04 link was not verified automatically. Raw files and prepared text for these sources stay outside the public repository. The repository holds hashes, counts, manifests and execution evidence only.
 
 ## 10. Repeatability Evidence
 
