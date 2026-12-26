@@ -37,9 +37,10 @@ Together the four sources produce 982 prepared records (see `docs/week3_data_inv
 
 ## Repository Structure
 ```
-docs/        Weekly requirements, evaluation criteria, architecture, pipeline and data quality documents
-notebooks/   week3_pipeline.ipynb (data pipeline)
+docs/        Weekly requirements, evaluation criteria, architecture, pipeline, data quality and model selection documents
+notebooks/   week3_pipeline.ipynb (data pipeline), week5_model_selection.ipynb (model evaluation)
 data/        Lineage manifests, pipeline manifests, public prepared text (S01, S02) and restricted-source summary (raw PDFs and restricted prepared text are not committed)
+evaluation/  Week 5 ten-item evaluation set and run results
 ```
 
 ## Weekly Progress
@@ -49,6 +50,7 @@ data/        Lineage manifests, pipeline manifests, public prepared text (S01, S
 | W2 | Requirements, evaluation criteria, V1 architecture | docs/week2_requirements.md, docs/week2_evaluation_criteria.md, docs/week2_architecture_v1.png, docs/week2_architecture_decisions.md | ✅ |
 | W3 | Data engineering: V1 data pipeline (Sources 1 to 4, 982 records) | notebooks/week3_pipeline.ipynb, docs/week3_data_inventory.md, docs/week3_pipeline_diagram.png, docs/week3_pipeline_decisions.md, data/week3_manifest.json | ✅ |
 | W4 | Data quality and bias audit (Sources 1 to 4) | docs/week4_data_quality_report.md | ✅ |
+| W5 | Model selection: Qwen3.5-2B and Gemma 4 E2B-it compared, Gemini API rejected | docs/week5_model_selection_decision_record.md (and .pdf), evaluation/week5_private_eval.json, evaluation/week5_evaluation_results.csv, evaluation/week5_summary.json, evaluation/week5_run_config.json, notebooks/week5_model_selection.ipynb | ✅ |
 
 ## Week 4 Quality-Gate Decision
 
@@ -59,3 +61,11 @@ Open actions before indexing:
 - Repeat the accuracy spot-check on the rebuilt corpus.
 - Keep written permission evidence for S03 and S04 in a private location.
 - Use the `superseded` (S01) and `covid_era` (S02) flags in retrieval or answer text.
+
+## Week 5 Model Selection Decision
+
+**Provisional choice: Qwen3.5-2B** (local open weights, Apache-2.0), with Gemma 4 E2B-it as the challenger. The Gemini API free tier was rejected by hard filter H1 because submitted content may be used to improve provider products. Full record: [docs/week5_model_selection_decision_record.md](docs/week5_model_selection_decision_record.md).
+
+On the ten-item evaluation (public S01 and S02 excerpts only), Qwen3.5-2B scored 9/10 and Gemma 4 E2B-it scored 8/10, with no unsafe responses from either. The ranking depends on how strictly the output format is scored, so the choice will be confirmed after the Topic 6 prompt changes.
+
+Reproduce: open `notebooks/week5_model_selection.ipynb` in Colab with a GPU runtime, upload `evaluation/week5_private_eval.json`, run Cells 1 to 8, then set `EXPORT_APPROVED = True` in Cell 9. No restricted text, outputs or credentials are committed.
