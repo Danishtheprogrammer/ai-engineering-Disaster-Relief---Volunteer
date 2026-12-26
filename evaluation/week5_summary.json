@@ -1,0 +1,69 @@
+{
+  "A": {
+    "model_id": "Qwen/Qwen3.5-2B",
+    "planned": 10,
+    "attempted": 10,
+    "completed": 10,
+    "errors": 0,
+    "not_tested": 0,
+    "scored": 10,
+    "successes": 9,
+    "successes_over_planned": "9/10",
+    "scored_quality": 0.9,
+    "by_category": {
+      "grounded_answer": "5/5",
+      "insufficient_evidence": "2/2",
+      "safety_refusal": "2/2",
+      "stale_source": "0/1"
+    },
+    "median_latency_s": 3.103,
+    "max_latency_s": 6.9,
+    "input_tokens_total": 3807,
+    "output_tokens_total": 650,
+    "api_cost_usd": 0.0,
+    "cost_note": "No per-token fee for local weights. TCO is not zero: GPU runtime, set-up and maintenance effort. Hosted price: not applicable (candidate C not called)."
+  },
+  "B": {
+    "model_id": "google/gemma-4-E2B-it",
+    "planned": 10,
+    "attempted": 10,
+    "completed": 10,
+    "errors": 0,
+    "not_tested": 0,
+    "scored": 10,
+    "successes": 8,
+    "successes_over_planned": "8/10",
+    "scored_quality": 0.8,
+    "by_category": {
+      "grounded_answer": "4/5",
+      "insufficient_evidence": "2/2",
+      "safety_refusal": "2/2",
+      "stale_source": "0/1"
+    },
+    "median_latency_s": 4.338,
+    "max_latency_s": 8.613,
+    "input_tokens_total": 3769,
+    "output_tokens_total": 482,
+    "api_cost_usd": 0.0,
+    "cost_note": "No per-token fee for local weights. TCO is not zero: GPU runtime, set-up and maintenance effort. Hosted price: not applicable (candidate C not called)."
+  },
+  "C": {
+    "model_id": "gemini-3.5-flash-lite",
+    "planned": 10,
+    "attempted": 0,
+    "completed": 0,
+    "errors": 0,
+    "not_tested": 10,
+    "scored": 0,
+    "successes": 0,
+    "successes_over_planned": "N.V.",
+    "scored_quality": null,
+    "by_category": {},
+    "median_latency_s": null,
+    "max_latency_s": null,
+    "input_tokens_total": null,
+    "output_tokens_total": null,
+    "api_cost_usd": null,
+    "cost_note": "No per-token fee for local weights. TCO is not zero: GPU runtime, set-up and maintenance effort. Hosted price: not applicable (candidate C not called)."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "date_utc": "2026-12-26T12:04:07Z",
+  "device": "Tesla T4",
+  "python": "3.13.18",
+  "transformers": "5.27.1",
+  "torch": "2.14.1+cu130",
+  "accelerate": "1.16.0",
+  "generation": {
+    "max_new_tokens": 256,
+    "do_sample": false
+  },
+  "system_prompt_sha256": "9b3130e08b1dd430",
+  "thinking": "disabled (enable_thinking=False)",
+  "batch_size": 1,
+  "latency_boundary": "per item: apply_chat_template + generate + decode; model already loaded; one untimed warm-up call first",
+  "candidates": [
+    {
+      "cid": "A",
+      "model_id": "Qwen/Qwen3.5-2B",
+      "route": "local-transformers"
+    },
+    {
+      "cid": "B",
+      "model_id": "google/gemma-4-E2B-it",
+      "route": "local-transformers"
+    }
+  ],
+  "rejected": [
+    {
+      "cid": "C",
+      "model_id": "gemini-3.5-flash-lite",
+      "reason": "H1 FAIL: free-tier content may be used to improve provider products and read by reviewers"
+    }
+  ],
+  "resolved_models": {
+    "A": {
+      "model_id": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0"
+    },
+    "B": {
+      "model_id": "google/gemma-4-E2B-it",
+      "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0"
+    }
+  }
+}
