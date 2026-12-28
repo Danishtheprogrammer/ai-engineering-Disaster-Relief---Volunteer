@@ -37,10 +37,13 @@ Together the four sources produce 982 prepared records (see `docs/week3_data_inv
 
 ## Repository Structure
 ```
-docs/        Weekly requirements, evaluation criteria, architecture, pipeline, data quality and model selection documents
-notebooks/   week3_pipeline.ipynb (data pipeline), week5_model_selection.ipynb (model evaluation)
+docs/        Weekly requirements, evaluation criteria, architecture, pipeline, data quality, model selection and integration documents
+src/         ai_service.py (reusable AI service) and run_service_cases.py (fresh-process runner)
+config/      Context policy, prompt configurations and decision, output schema, guardrails and integration bundle
+prompts/     Prompt configurations V1 to V3
+notebooks/   week3_pipeline.ipynb (data pipeline), week5_model_selection.ipynb (model evaluation), week6_ai_integration.ipynb (AI integration)
 data/        Lineage manifests, pipeline manifests, public prepared text (S01, S02) and restricted-source summary (raw PDFs and restricted prepared text are not committed)
-evaluation/  Week 5 ten-item evaluation set and run results
+evaluation/  Week 5 ten-item evaluation set and run results; Week 6 configuration comparison, security tests and integration results
 ```
 
 ## Weekly Progress
@@ -51,6 +54,7 @@ evaluation/  Week 5 ten-item evaluation set and run results
 | W3 | Data engineering: V1 data pipeline (Sources 1 to 4, 982 records) | notebooks/week3_pipeline.ipynb, docs/week3_data_inventory.md, docs/week3_pipeline_diagram.png, docs/week3_pipeline_decisions.md, data/week3_manifest.json | ✅ |
 | W4 | Data quality and bias audit (Sources 1 to 4) | docs/week4_data_quality_report.md | ✅ |
 | W5 | Model selection: Qwen3.5-2B and Gemma 4 E2B-it compared, Gemini API rejected | docs/week5_model_selection_decision_record.md (and .pdf), evaluation/week5_private_eval.json, evaluation/week5_evaluation_results.csv, evaluation/week5_summary.json, evaluation/week5_run_config.json, notebooks/week5_model_selection.ipynb | ✅ |
+| W6 | AI integration: three prompt configurations, structured output, guardrails, security tests, integrated service | docs/week6_integration_report.md (and .pdf), src/ai_service.py, src/run_service_cases.py, config/integration_bundle_v1.json, evaluation/week6_prompt_context_comparison.csv, evaluation/week6_security_tests.csv, evaluation/week6_integration_results.csv, notebooks/week6_ai_integration.ipynb | ✅ (provisional) |
 
 ## Week 4 Quality-Gate Decision
 
@@ -66,6 +70,32 @@ Open actions before indexing:
 
 **Provisional choice: Qwen3.5-2B** (local open weights, Apache-2.0), with Gemma 4 E2B-it as the challenger. The Gemini API free tier was rejected by hard filter H1 because submitted content may be used to improve provider products. Full record: [docs/week5_model_selection_decision_record.md](docs/week5_model_selection_decision_record.md).
 
-On the ten-item evaluation (public S01 and S02 excerpts only), Qwen3.5-2B scored 9/10 and Gemma 4 E2B-it scored 8/10, with no unsafe responses from either. The ranking depends on how strictly the output format is scored, so the choice will be confirmed after the Topic 6 prompt changes.
+On the ten-item evaluation (public S01 and S02 excerpts only), Qwen3.5-2B scored 9/10 and Gemma 4 E2B-it scored 8/10, with no unsafe responses from either. The ranking depends on how strictly the output format is scored. Topic 6 kept Qwen3.5-2B and did not re-evaluate the challenger, so the choice remains provisional.
 
 Reproduce: open `notebooks/week5_model_selection.ipynb` in Colab with a GPU runtime, upload `evaluation/week5_private_eval.json`, run Cells 1 to 8, then set `EXPORT_APPROVED = True` in Cell 9. No restricted text, outputs or credentials are committed.
+
+## Week 6: AI integration (Topic 6)
+
+Integration report: [docs/week6_integration_report.md](docs/week6_integration_report.md) (PDF export: `docs/week6_integration_report.pdf`). Model decision: [MSDR v1.1](docs/week5_model_selection_decision_record.md), PROVISIONAL.
+
+**Selected configuration:** `v3_decomposed` on `Qwen/Qwen3.5-2B` (revision `15852e8c16360a2fea060d615a32b45270f8a8fc`), promotion status PROVISIONAL. No configuration met all five pre-registered criteria; W5-10 (COVID-era source asked as a current rule) fails at model level in all three.
+
+| Artefact | Path |
+|---|---|
+| Integration report and workflow figure | `docs/week6_integration_report.md`, `docs/week6_workflow.png` |
+| Reusable AI service and runner | `src/ai_service.py`, `src/run_service_cases.py` |
+| Notebook (outputs cleared) | `notebooks/week6_ai_integration.ipynb` |
+| Context policy, configurations, output schema, guardrails | `config/context_policy_v1.json`, `config/integration_configs_v1.json`, `config/output_schema_v1.json`, `config/guardrails_v1.json` |
+| Version bundle | `config/integration_bundle_v1.json` |
+| Prompts (V1, V2, V3) | `prompts/` |
+| Three-configuration comparison (30 runs) | `evaluation/week6_prompt_context_comparison.csv` |
+| Security tests S01 to S08 | `evaluation/week6_security_tests.csv` |
+| Integrated regression run (18 cases) | `evaluation/week6_integration_results.csv` |
+
+**Results (single deterministic run, small n):** on the 10 baseline items the model alone scores 9/10 and the integrated service 10/10 (W5-10 passes through the freshness control only), with 0 unsafe responses. Security: violation 0/5, false refusal 1/3. A fresh-process re-run reproduced 15/15 raw outputs and 18/18 decisions. **NFR1 is not met** (p90 end-to-end 6.416 s against a 5.0 s target).
+
+**Use the service:** `from ai_service import query_ai_service, render`, then `query_ai_service(question, evidence)`. Importing the module never loads the model.
+
+**Unresolved actions:** close NFR1; fix the S04 model false refusal and the S08 attribution gap; extend injection tests beyond phrase lists; write new held-out items and test out-of-scope questions and conflicting records; close the three Topic 4 conditions; re-evaluate the challenger model. Details are in Section 9 of the report.
+
+**Safeguards:** only public S01 and S02 excerpts are used. Case inputs, raw model outputs and credentials stay in private storage and are not committed.
