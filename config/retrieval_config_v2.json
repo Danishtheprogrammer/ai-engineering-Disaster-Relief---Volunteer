@@ -1,0 +1,62 @@
+{
+ "config_id": "retrieval-v2-dense-k3",
+ "status": "PROVISIONAL",
+ "date": "2027-01-02",
+ "method": "dense",
+ "top_k": 3,
+ "limits_from_v1": {
+  "max_question_chars": 500,
+  "max_evidence_chars": 4000,
+  "max_records": 5
+ },
+ "corpus": {
+  "file": "data/processed/prepared_text_public.jsonl",
+  "records": 158,
+  "sources": [
+   "S01",
+   "S02"
+  ],
+  "sha256_16": "339f050789db179a"
+ },
+ "embedding_model": {
+  "id": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "access": "local open weights, transformers, Colab GPU; only public S01/S02 text is embedded",
+  "licence": "MIT",
+  "query_prefix": "query: ",
+  "passage_prefix": "passage: ",
+  "pooling": "mean over tokens, L2 normalised, cosine similarity",
+  "max_length": 512
+ },
+ "record_format": "[ID] (source: <label>; flags: <flags or none>; page N) then the record text, records separated by a blank line (identical to the Topic 6 evidence)",
+ "relevance_gate": {
+  "enabled": false,
+  "reason": "top-1 scores of answerable and no-answer dev questions overlap (no-answer max 0.850, answerable min 0.799)"
+ },
+ "selection_evidence": {
+  "dev_cases": 25,
+  "answerable": 19,
+  "in_evidence_by_method_k5": {
+   "bm25": "11/19",
+   "dense": "17/19",
+   "hybrid": "14/19"
+  },
+  "in_evidence_by_k_for_chosen": {
+   "2": 16,
+   "3": 17,
+   "4": 17,
+   "5": 17
+  },
+  "criterion": "in-evidence recall >= 85% overall and >= 80% cross-language",
+  "criterion_met_overall": true,
+  "criterion_met_cross_language": false
+ },
+ "bm25_reference": {
+  "k1": 1.5,
+  "b": 0.75
+ },
+ "files": {
+  "comparison": "evaluation/week7_retrieval_comparison.csv",
+  "checks": "evaluation/week7_enhancement_checks.csv"
+ }
+}

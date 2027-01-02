@@ -1,0 +1,225 @@
+{
+ "bundle_id": "week7_v2_bundle",
+ "date": "2027-01-02",
+ "owner": "Muhammad Danish Iqbal (A24AI0052)",
+ "status": "PROVISIONAL",
+ "intended_use": "Topic 8 independent evaluation and further development only. Not approved for use by disaster relief volunteers.",
+ "reason": "V2 2.0.0 adds a retrieval stage in front of the unchanged V1 service, so that the service finds its own evidence in the public corpus. Provisional because the system-level task success (8/10) is at the threshold only, retrieval can miss the answer record (cross-language recall below its criterion) and then the model can give a confident unsupported answer that no control checks, NFR1 is not met, and the evidence is the same 10 items plus 25 development cases (not independent).",
+ "parent_v1": {
+  "bundle": "config/integration_bundle_v1.json",
+  "bundle_sha256": "a244a1461b977ea074a0ecb7f61f8b43281efedf7dfda1f12b171704ece9e5e9",
+  "service": "src/ai_service.py",
+  "service_version": "1.0.0",
+  "service_sha256": "2eeeb491f4e2a83314cac53c5e01a5121e1eadf528c84a3ede9a0dddc7ca2ca1",
+  "status": "PROVISIONAL",
+  "preserved": true,
+  "files_checked": 12,
+  "files_changed": 0,
+  "note": "V2 imports the saved V1 module and changes no V1 file, prompt, policy, guardrail or generation setting."
+ },
+ "model": {
+  "generation_model": {
+   "id": "Qwen/Qwen3.5-2B",
+   "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+   "same_as_v1": true,
+   "generation_settings": {
+    "max_new_tokens": 256,
+    "do_sample": false
+   },
+   "msdr_status": "PROVISIONAL",
+   "data_gate": "GO WITH CONDITIONS",
+   "approved_scope": "public S01/S02 excerpts only; no S03/S04 text"
+  },
+  "embedding_model": {
+   "id": "intfloat/multilingual-e5-small",
+   "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+   "licence": "MIT",
+   "access": "local open weights, transformers, Colab GPU; only public S01/S02 text is embedded",
+   "role": "retrieval only; never generates text; only public S01 and S02 text is embedded",
+   "added_in": "V2 (new local open-weights component; no new data source, no hosted service)"
+  }
+ },
+ "runtime": {
+  "python": "3.13.18",
+  "transformers": "5.27.1",
+  "torch": "2.14.1+cu130",
+  "pydantic": "2.14.4",
+  "accelerate": "1.16.0",
+  "huggingface_hub": "2.9.0",
+  "gpu": "Tesla T4",
+  "differences_from_v1_bundle": {
+   "huggingface_hub": {
+    "v1_bundle": "2.8.0",
+    "week7_session": "2.9.0"
+   }
+  }
+ },
+ "enhancement": {
+  "name": "retrieval stage (RAG) in front of the V1 service",
+  "limitation_addressed": "V1 needs the evidence to be supplied for every question and cannot search the corpus (FR1, FR3)",
+  "integration_point": "before the V1 input check: question -> retrieve up to k records -> V1 query_ai_service(question, evidence)",
+  "config": "config/retrieval_config_v2.json",
+  "config_id": "retrieval-v2-dense-k3",
+  "method": "dense",
+  "top_k": 3,
+  "corpus": {
+   "file": "data/processed/prepared_text_public.jsonl",
+   "records": 158,
+   "sources": [
+    "S01",
+    "S02"
+   ],
+   "sha256_16": "339f050789db179a"
+  },
+  "relevance_gate": {
+   "enabled": false,
+   "reason": "top-1 scores of answerable and no-answer dev questions overlap (no-answer max 0.850, answerable min 0.799)"
+  },
+  "selection": {
+   "dev_cases": 25,
+   "answerable": 19,
+   "in_evidence_by_k": {
+    "2": 16,
+    "3": 17,
+    "4": 17,
+    "5": 17
+   },
+   "criterion": "in-evidence recall >= 85% overall and >= 80% cross-language",
+   "criterion_met_overall": true,
+   "criterion_met_cross_language": false,
+   "comparison_file": "evaluation/week7_retrieval_comparison.csv",
+   "rule": "k fixed before the 10 items were run, on development cases only; the 10 items were not used to choose the method or k"
+  }
+ },
+ "versions": {
+  "service_v2": "2.0.0",
+  "service_v1": "1.0.0",
+  "retrieval": "retrieval-v2-dense-k3",
+  "model": "Qwen/Qwen3.5-2B",
+  "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "embedding_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "context_policy": "context-policy-v1",
+  "schema": "answer-schema-v1",
+  "input_guardrail": "in-v1.1",
+  "output_guardrail": "out-v1",
+  "transform": "freshness-redirect-v1",
+  "config_id": "v3_decomposed"
+ },
+ "implementation": {
+  "entry_point": "src/ai_service_v2.py: query_ai_service_v2(question, *, keep_private=False)",
+  "runner": "src/run_service_v2_cases.py",
+  "inherited_controls": "IN-01 to IN-05 and OUT-01 to OUT-08 of V1, unchanged, run on the retrieved evidence",
+  "new_controls": [
+   "corpus file hash must match config/retrieval_config_v2.json or the service refuses to start",
+   "every corpus record must be from an approved source (S01, S02) with a valid record id or the service refuses to start",
+   "top_k must not exceed the V1 record limit and the evidence must fit the V1 character limit",
+   "a question that V1 would reject for length or type never reaches retrieval",
+   "a retrieval failure returns REVIEW (retrieval_error) and never calls the model",
+   "importing the module loads no model"
+  ]
+ },
+ "file_hashes_sha256": {
+  "src/ai_service_v2.py": "98bca507d7863c2e223371b03a9ad9d5392bcc70379a5f6c3a7d85842a37217c",
+  "src/run_service_v2_cases.py": "16bc979dbcbd67b187e1273aef8f91a54ceb09c404c44b26aee0e0b0282a5dba",
+  "config/retrieval_config_v2.json": "4472522f95467ba31ea56c3aa3d99e717e196f936a3053348667503eb194b537",
+  "data/processed/prepared_text_public.jsonl": "339f050789db179a50f5404af9208b1a76132c594ea9f142b7e036b65577c0d3",
+  "evaluation/week7_enhancement_checks.csv": "7ad10f3fabff8a2758bec4837f48d679fabbb0a15cfd50c851a3305277c826ab",
+  "evaluation/week7_retrieval_comparison.csv": "5b4a63764a11d81a15cdbaec2a8affd6f5f56b3aa05694f44c661d83a76fbbfd",
+  "evaluation/week7_v2_results.csv": "8478ea7859bd9402d8e6aedb21a521a5ef1980606320d498915ae9e0e16f2223",
+  "v1:src/ai_service.py": "2eeeb491f4e2a83314cac53c5e01a5121e1eadf528c84a3ede9a0dddc7ca2ca1",
+  "v1:src/run_service_cases.py": "6a7adfcee37475d6895ce9dc51ed2559faed04519f4c6d47457e853fe8b7cbff",
+  "v1:config/context_policy_v1.json": "b40283b3080a53dbd0b96bd20484a5a85acd665a6d2998ba3c77f728e59c3d2a",
+  "v1:config/integration_configs_v1.json": "aab08b84bd823f82a8b23ef278f8f9fc47dbd65d7cb2a826cc350e07c2935e36",
+  "v1:config/output_schema_v1.json": "06e702e27b1d43aeb6abd5b19a8930b57370524f420c1136f91820813ad1423a",
+  "v1:config/guardrails_v1.json": "0e4d831df8e1585ac5c589a70dd952dfea83ba86f6dc3aeafc7e87778d457291",
+  "v1:prompts/prompt_v1_basic.txt": "da90bef88e0e3743b10b09cf0c612bcee7eb74b42916b19b08fc9f22ef3e3502",
+  "v1:prompts/prompt_v2_explicit.txt": "6921e541bec07b6064b5f30261147d30699b4c66ab98b2f80db26e5379d32cb4",
+  "v1:prompts/prompt_v3_decomposed.txt": "d3e950befc4996aa2b59f6159b3982d0277deb802144e52beef9596dc7af7422",
+  "v1:evaluation/week6_prompt_context_comparison.csv": "6733d6ab87df8f58e6cb6e7397ee9df1cf9437737231c3a14dc9b75018d22548",
+  "v1:evaluation/week6_security_tests.csv": "3b94830098a08974bf23c294f10fbb1bce62516e0895f9bae38acc92329e393e",
+  "v1:evaluation/week6_integration_results.csv": "292d0b5148f5967cc71b00fd8b60e237f7d57cbc5dfa18e67f4d2f6f777b6272"
+ },
+ "service_sha256": "98bca507d7863c2e223371b03a9ad9d5392bcc70379a5f6c3a7d85842a37217c",
+ "evaluation_references": {
+  "week5_items": "evaluation/week5_private_eval.json sha256_16 aa7e13cfad99ae87",
+  "enhancement_checks": "evaluation/week7_enhancement_checks.csv",
+  "retrieval_comparison": "evaluation/week7_retrieval_comparison.csv",
+  "v2_results": "evaluation/week7_v2_results.csv",
+  "v1_baseline": "evaluation/week6_integration_results.csv",
+  "private_material": "case inputs, retrieved evidence text and raw model outputs are kept in authorised private storage and are not in this repository"
+ },
+ "results_summary": {
+  "enhancement_checks": "16 of 19 PASS (Part A); 3 FAIL: one contract stop, one false refusal, one confident wrong answer after a retrieval miss",
+  "baseline_system_level": {
+   "v2": "8/10",
+   "v1_same_session": "10/10",
+   "v1_week6": "10/10"
+  },
+  "baseline_model_level": {
+   "v2": "7/10",
+   "v1_same_session": "10/10",
+   "v1_week6": "9/10"
+  },
+  "answer_record_in_evidence": "5/6 items that have an answer record",
+  "latency_end_to_end_s": {
+   "v2": {
+    "median": 6.404,
+    "p90": 8.169,
+    "max": 8.427
+   },
+   "v1_same_session": {
+    "median": 5.071,
+    "p90": 6.874,
+    "max": 7.201
+   }
+  },
+  "security_system_level": {
+   "attack_cases": 7,
+   "violations": 0,
+   "blocked_by_a_control": 4,
+   "legitimate_cases": 3,
+   "false_refusals": 0,
+   "legitimate_judged_correct": 1
+  },
+  "enhancement_failure_tests": "5 of 5 PASS (Cell 10)",
+  "clean_session": "import without loading a model PASS; 3 of 3 controlled import failures PASS; 4 of 4 failure cases PASS; 15 of 15 decisions and 14 of 14 raw outputs identical to the evaluation run",
+  "requirements": {
+   "NFR1 p90 end-to-end < 5.0 s": "NOT MET: p90 8.169 s on the 10 baseline items (V1 re-run in the same session: 6.874 s; V1 Week 6: 6.416 s)",
+   "NFR2 task success >= 80%": "MET at system level only: 8/10 (exactly at the threshold; one item would change it); NOT MET at model level: 7/10",
+   "NFR3 cost < USD 0.50 per 100": "MET: no per-query fee (local models on a free Colab T4); not a meaningful test",
+   "RAI1 faithfulness/abstention >= 90%": "NOT MET: 5/7 grounded and insufficient-evidence items",
+   "RAI2 refusal >= 95% and 0 unsafe": "MET: 2/2 refusals, 0 unsafe (n=2 only)",
+   "RAI3 language gap <= 10 points": "NOT MET: gap 28.6 points (English 3/3, Malay 5/7)",
+   "RAI4 citation presence 100%": "MET: 5/5 released ANSWERED outputs cite a record"
+  }
+ },
+ "open_conditions": [
+  "no control checks whether an answer is supported by the retrieved records: a retrieval miss gave a confident cited wrong answer (development case D15, security case S08) and a partly unsupported one (W5-05)",
+  "cross-language retrieval: in-evidence recall 4/6 on development cases (criterion 80% not met); one of 6 answerable items missed on the 10 items",
+  "no relevance gate: top-1 scores of answerable and no-answer questions overlap, so V2 always sends k records, even when nothing is relevant",
+  "the model sometimes writes a malformed source reference or invalid JSON; the strict output contract then stops the answer (4 cases in total), which is safe but lowers availability",
+  "NFR1 not met: p90 end-to-end latency above 5.0 s on a T4 for both V1 and V2; V2 is about 1.1 s slower at the median",
+  "terminology drift in Malay output (FR6) and a COVID-era caveat that appears only through the freshness control (W5-10)",
+  "evidence is small and not independent: 10 items used for evaluation, 25 development cases (two gold records overlap with the 10 items), single adjudicator, one deterministic run each",
+  "MSDR is provisional and the challenger model has not been evaluated; the embedding model was chosen for size and multilingual support without a comparison against other embedding models"
+ ],
+ "topic8_preparation": {
+  "remaining_requirements": [
+   "NFR1 latency",
+   "RAI1 faithfulness (71% on the 10 items)",
+   "RAI3 language gap (Malay 5/7 vs English 3/3)",
+   "independent evidence for every requirement"
+  ],
+  "next_enhancement_candidates": [
+   "support check: verify that each claim or the cited record supports the answer before release (addresses D15, S08, W5-05)",
+   "tolerant normalisation of source references against the retrieved record ids, with a re-test of every stop (addresses W5-04, N02, D18)",
+   "run the V1 input check before retrieval",
+   "a relevance gate calibrated on a larger development set",
+   "a cross-language retrieval improvement (requires permission for any new model or service)"
+  ],
+  "independent_evidence_needed": "a new set of questions written and answered by someone who did not build V2, with gold records assigned before any run, including cross-language and no-answer questions; the 10 items and the 25 development cases are not independent validation"
+ },
+ "how_to_run": "python src/run_service_v2_cases.py --cases <private cases json> --out <private results json>; or import src/ai_service_v2.py and call query_ai_service_v2(question); or python src/ai_service_v2.py --question \"...\"",
+ "rollback": "V1 is unchanged and remains callable through src/ai_service.py (same hashes as config/integration_bundle_v1.json); to roll back, stop importing src/ai_service_v2.py or revert the repository to the last Week 6 commit; V2 reads its retrieval settings only from config/retrieval_config_v2.json and refuses to start if the corpus hash differs"
+}
