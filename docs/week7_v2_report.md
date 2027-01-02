@@ -39,7 +39,7 @@
 | Candidate | Limitation addressed | Decision |
 |----------------|-------------------------------------------|------------------------------------------------------------|
 | Retrieval stage (RAG) in front of V1 | Limitation 1: evidence is supplied by hand, so FR1 and FR3 cannot hold at corpus scale | **Chosen.** It is the largest gap between V1 and the project goal (answer from approved documents) and changes the architecture the most, so it is the one most worth testing early |
-| Support (attribution) check on the answer | Limitation 4: no control checks that an answer is supported by its cited record | Not chosen now. It is the most valuable follow-up, and Section 3 shows why (Section 4.4) |
+| Support (attribution) check on the answer | Limitation 4: no control checks that an answer is supported by its cited record | Not chosen now. It is the most valuable follow-up, and Section 3 shows why (Section 4.3) |
 | Tolerant repair of malformed source references | Output-contract stops on slightly wrong references | Not chosen now. It would change a control and needs its own re-test |
 
 ### 1.3 Design table (A1)
