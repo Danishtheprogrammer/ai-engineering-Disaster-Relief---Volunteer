@@ -1,0 +1,5 @@
+method,k,answerable_cases,answer_record_in_evidence,hit_at_1,hit_at_3,hit_at_5,mrr,cross_language_in_evidence,retrieval_ms_median,note
+bm25,5,19,11,8,11,11,0.514,0/6,0.3,method comparison on development cases
+dense,5,19,17,14,17,17,0.816,4/6,15.7,method comparison on development cases
+hybrid,5,19,14,10,14,14,0.636,1/6,16.0,method comparison on development cases
+dense,3,19,17,14,17,17,0.816,4/6,12.3,"chosen configuration; k chosen as the smallest with the k=5 recall: {2: 16, 3: 17, 4: 17, 5: 17}"
