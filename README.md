@@ -38,12 +38,12 @@ Together the four sources produce 982 prepared records (see `docs/week3_data_inv
 ## Repository Structure
 ```
 docs/        Weekly requirements, evaluation criteria, architecture, pipeline, data quality, model selection and integration documents
-src/         ai_service.py (reusable AI service) and run_service_cases.py (fresh-process runner)
-config/      Context policy, prompt configurations and decision, output schema, guardrails and integration bundle
+src/         ai_service.py (V1 service) and run_service_cases.py (V1 runner); ai_service_v2.py (V2 service with retrieval) and run_service_v2_cases.py (V2 runner)
+config/      Context policy, prompt configurations and decision, output schema, guardrails, V1 integration bundle, retrieval configuration and V2 version bundle
 prompts/     Prompt configurations V1 to V3
-notebooks/   week3_pipeline.ipynb (data pipeline), week5_model_selection.ipynb (model evaluation), week6_ai_integration.ipynb (AI integration)
-data/        Lineage manifests, pipeline manifests, public prepared text (S01, S02) and restricted-source summary (raw PDFs and restricted prepared text are not committed)
-evaluation/  Week 5 ten-item evaluation set and run results; Week 6 configuration comparison, security tests and integration results
+notebooks/   week3_pipeline.ipynb (data pipeline), week5_model_selection.ipynb (model evaluation), week6_ai_integration.ipynb (AI integration), week7_ai_enhancement.ipynb (retrieval enhancement)
+data/        Lineage manifests, pipeline manifests, public prepared text (S01, S02), public source PDFs (S01, S02) and restricted-source summary (restricted S03 and S04 files are not committed)
+evaluation/  Week 5 ten-item evaluation set and run results; Week 6 configuration comparison, security tests and integration results; Week 7 enhancement checks, retrieval comparison and V2 results
 ```
 
 ## Weekly Progress
@@ -55,6 +55,7 @@ evaluation/  Week 5 ten-item evaluation set and run results; Week 6 configuratio
 | W4 | Data quality and bias audit (Sources 1 to 4) | docs/week4_data_quality_report.md | ✅ |
 | W5 | Model selection: Qwen3.5-2B and Gemma 4 E2B-it compared, Gemini API rejected | docs/week5_model_selection_decision_record.md (and .pdf), evaluation/week5_private_eval.json, evaluation/week5_evaluation_results.csv, evaluation/week5_summary.json, evaluation/week5_run_config.json, notebooks/week5_model_selection.ipynb | ✅ |
 | W6 | AI integration: three prompt configurations, structured output, guardrails, security tests, integrated service | docs/week6_integration_report.md (and .pdf), src/ai_service.py, src/run_service_cases.py, config/integration_bundle_v1.json, evaluation/week6_prompt_context_comparison.csv, evaluation/week6_security_tests.csv, evaluation/week6_integration_results.csv, notebooks/week6_ai_integration.ipynb | ✅ (provisional) |
+| W7 | AI enhancement: retrieval stage (RAG) in front of the V1 service, V2 evaluation and version bundle | docs/week7_v2_report.md (and .pdf), docs/week7_workflow.png, src/ai_service_v2.py, src/run_service_v2_cases.py, config/retrieval_config_v2.json, config/week7_v2_bundle.json, evaluation/week7_enhancement_checks.csv, evaluation/week7_retrieval_comparison.csv, evaluation/week7_v2_results.csv, notebooks/week7_ai_enhancement.ipynb | ✅ (provisional) |
 
 ## Week 4 Quality-Gate Decision
 
@@ -99,3 +100,28 @@ Integration report: [docs/week6_integration_report.md](docs/week6_integration_re
 **Unresolved actions:** close NFR1; fix the S04 model false refusal and the S08 attribution gap; extend injection tests beyond phrase lists; write new held-out items and test out-of-scope questions and conflicting records; close the three Topic 4 conditions; re-evaluate the challenger model. Details are in Section 9 of the report.
 
 **Safeguards:** only public S01 and S02 excerpts are used. Case inputs, raw model outputs and credentials stay in private storage and are not committed.
+
+## Week 7: AI enhancement (Topic 7)
+
+V2 report: [docs/week7_v2_report.md](docs/week7_v2_report.md) (PDF export: `docs/week7_v2_report.pdf`). Parent: the V1 service and its bundle (Week 6), unchanged and still callable. Status: **PROVISIONAL**, for Topic 8 evaluation and development only; not approved for use by relief volunteers.
+
+**Enhancement:** a retrieval stage in front of V1. The question is embedded with a local multilingual embedding model (`intfloat/multilingual-e5-small`, MIT licence), the 158 public S01 and S02 records are ranked by cosine similarity, and the top 3 are passed to the unchanged V1 service as its evidence. Every V1 control still runs on the retrieved records. Dense retrieval was chosen over BM25 and a hybrid on 25 development cases (answer record in the evidence: dense 17/19, hybrid 14/19, BM25 11/19); the cross-language criterion (80%) was not met (4/6).
+
+| Artefact | Path |
+|---|---|
+| V2 report and workflow figure | `docs/week7_v2_report.md`, `docs/week7_workflow.png` |
+| V2 service and runner | `src/ai_service_v2.py`, `src/run_service_v2_cases.py` |
+| Notebook (outputs cleared) | `notebooks/week7_ai_enhancement.ipynb` |
+| Retrieval configuration | `config/retrieval_config_v2.json` |
+| Version bundle (parent V1 reference, models, hashes, status, limitations) | `config/week7_v2_bundle.json` |
+| Functional tests (19) | `evaluation/week7_enhancement_checks.csv` |
+| Method comparison (BM25, dense, hybrid) | `evaluation/week7_retrieval_comparison.csv` |
+| V1 and V2 results, security, poisoned-corpus and failure tests (43 rows) | `evaluation/week7_v2_results.csv` |
+
+**Results (single deterministic run, small n, V1 re-run in the same session):** on the 10 baseline items V2 scores 8/10 at system level (model alone 7/10) and V1 10/10, but V1 is given the correct evidence by hand and V2 must find its own. Security: violation 0/7 attack cases, false refusal 0/3. A fresh-process run reproduced 15/15 decisions and 14/14 raw outputs. **NFR1 is not met** (p90 end-to-end 7.748 s against 5.0 s); RAI1 and RAI3 fall below target.
+
+**Use the service:** `python src/ai_service_v2.py --question "..."`, or `from ai_service_v2 import query_ai_service_v2`. Importing the module never loads a model. The service refuses to start if the corpus file, the retrieval configuration or the V1 limits do not match.
+
+**Unresolved actions:** add a check that an answer is supported by its cited record (a retrieval miss can still give a confident wrong answer); repair malformed source references safely; run the V1 input check before retrieval; calibrate a relevance gate; improve cross-language retrieval; close NFR1; build an independent evaluation set for Topic 8. Details are in Section 4 of the report.
+
+**Safeguards:** only public S01 and S02 text is indexed. Case inputs, retrieved evidence text, raw model outputs and credentials stay in private storage and are not committed.
